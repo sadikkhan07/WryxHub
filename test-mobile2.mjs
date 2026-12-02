@@ -1,0 +1,10 @@
+import { chromium } from 'playwright';
+const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+await page.goto('http://localhost:5173',{waitUntil:'networkidle'});await page.getByRole('button',{name:/Explore the live demo/i}).click();await page.waitForTimeout(1800);
+for (const s of ['.app-topbar__left','.mobile-menu','.global-search','.app-topbar__actions','.channel-sidebar']) console.log(s,await page.locator(s).boundingBox());
+console.log('focus',await page.evaluate(()=>document.activeElement?.outerHTML.slice(0,180)));
+console.log('hit',await page.evaluate(()=>document.elementFromPoint(20,28)?.outerHTML.slice(0,180)));
+await page.screenshot({path:'/home/user/mobile-home.png'});
+await page.locator('.mobile-menu').click({force:true});await page.waitForTimeout(350);console.log('sidebar after',await page.locator('.channel-sidebar').boundingBox());
+console.log('head buttons',await page.locator('.channel-sidebar__mobile-head button').count());
+await browser.close();

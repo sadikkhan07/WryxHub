@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no, viewport-fit=cover">
+    <meta name="HandheldFriendly" content="true"/>  
+
+    <!-- Critical resource hints - load in parallel -->
+    <link rel="preconnect" href="https://login.threejs.paris" crossorigin>
+    <link rel="dns-prefetch" href="https://login.threejs.paris">
+
+    <!-- Document CSP in meta so static assets do not carry the ~1KB header. frame-ancestors stays on the HTTP header. -->
+    <!-- Supabase is named by its exact host (and the login.threejs.paris alias), never *.supabase.co: with the wildcard, a script injected into a page could send a visitor's session to anybody's Supabase project. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: challenges.cloudflare.com https://challenges.cloudflare.com https://static.ads-twitter.com https://connect.facebook.net; worker-src 'self' blob:; connect-src 'self' https://login.threejs.paris wss://login.threejs.paris https://piobarvkswzihwhltmyf.supabase.co wss://piobarvkswzihwhltmyf.supabase.co https://challenges.cloudflare.com https://api.openai.com https://api.anthropic.com https://integrate.api.nvidia.com https://generativelanguage.googleapis.com https://api.x.ai https://analytics.twitter.com https://t.co https://www.facebook.com https://connect.facebook.net; img-src 'self' data: blob: https://login.threejs.paris https://piobarvkswzihwhltmyf.supabase.co https://analytics.twitter.com https://t.co https://www.facebook.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; frame-src 'self' challenges.cloudflare.com https://challenges.cloudflare.com; child-src 'self' blob: https://challenges.cloudflare.com; media-src 'self' blob: mediastream: https://login.threejs.paris https://piobarvkswzihwhltmyf.supabase.co">
+
+    <!-- Preload critical assets to avoid sequential loading -->
+    <link rel="preload" href="/fonts/subset-BebasNeue-Regular.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/Dingos/Dingos-Bold.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/Dingos/Dingos-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
+
+    <!-- Keep 3D payload hints off the DOM-only announcement entry. -->
+    <script>
+    ;(function() {
+      var isAnnouncementPreview = /^\/anim\/[^/]+\/?$/.test(window.location.pathname) && new URLSearchParams(window.location.search).has('announcement-preview')
+      var isDocumentRoute = /^\/(?:terms|game(?:\/(?:docs|check))?)\/?$/.test(window.location.pathname)
+      var isBallStudio = /^\/balls?\/?$/.test(window.location.pathname)
+      if (/^\/announcement\/?$/.test(window.location.pathname) || isAnnouncementPreview || isDocumentRoute || isBallStudio) return
+      var resources = [
+        '/libs/basis/basis_transcoder.wasm',
+        '/libs/basis/basis_transcoder.js',
+        '/3d/balls-materials/atlas.json',
+        '/3d/faces/face-atlas.json',
+        '/3d/atlas-variants/atlas-normal/atlas-normal_half_etc1s.ktx2',
+        '/3d/atlas-variants/atlas-roughness/atlas-roughness_half_etc1s.ktx2',
+        '/3d/atlas-variants/atlas-diffuse/atlas-diffuse_half_etc1s.ktx2',
+        '/3d/atlas-variants/face-atlas/face-atlas_half_etc1s.ktx2'
+      ]
+      resources.forEach(function(href) {
+        var link = document.createElement('link')
+        link.rel = 'prefetch'
+        link.href = href
+        link.as = 'fetch'
+        link.crossOrigin = 'anonymous'
+        link.fetchPriority = 'low'
+        document.head.appendChild(link)
+      })
+    })()
+    </script>
+
+    <!-- Translations gate basicLoaded in App.vue; preload only the locale JS will fetch. -->
+    <script>
+    ;(function() {
+      var isAnnouncementPreview = /^\/anim\/[^/]+\/?$/.test(window.location.pathname) && new URLSearchParams(window.location.search).has('announcement-preview')
+      var isDocumentRoute = /^\/(?:terms|game(?:\/(?:docs|check))?)\/?$/.test(window.location.pathname)
+      var isBallStudio = /^\/balls?\/?$/.test(window.location.pathname)
+      if (/^\/announcement\/?$/.test(window.location.pathname) || isAnnouncementPreview || isDocumentRoute || isBallStudio) return
+      var languages = Array.prototype.slice.call(navigator.languages || [])
+      languages.push(navigator.language, navigator.browserLanguage, navigator.userLanguage, navigator.systemLanguage)
+      var lang = languages.filter(Boolean).map(function(value) {
+        return String(value).slice(0, 2)
+      }).find(function(value) {
+        return value === 'en' || value === 'fr'
+      }) || 'en'
+      var link = document.createElement('link')
+      link.rel = 'preload'
+      link.href = '/translations/' + lang + '.json'
+      link.as = 'fetch'
+      link.crossOrigin = 'anonymous'
+      document.head.appendChild(link)
+    })()
+    </script>
+    
+    <!-- favicon -->
+    <link rel="icon" type="image/png" href="/icons/favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg" />
+    <link rel="shortcut icon" href="/icons/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="Three.js Conf Paris" />
+    <link rel="manifest" href="/icons/site.webmanifest" />
+    <!-- SEO_META_START -->
+    <title>Three.js Conf Paris 2026 | September 10-11</title>
+    <meta name="description" content="The first conference dedicated to Three.js took place in Paris on September 10-11, 2026. Two days of talks, panels, networking, and a Seine after party.">
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+    <meta name="author" content="Three.js Conf Paris">
+    <meta name="theme-color" content="#9780E9">
+    <link rel="canonical" href="https://threejs.paris/">
+    <link rel="sitemap" type="application/xml" href="https://threejs.paris/sitemap.xml">
+    
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Three.js Conf Paris 2026">
+    <meta property="og:title" content="Three.js Conf Paris 2026 | September 10-11">
+    <meta property="og:description" content="The first conference dedicated to Three.js took place in Paris on September 10-11, 2026. Two days of talks, panels, networking, and a Seine after party.">
+    <meta property="og:url" content="https://threejs.paris/">
+    <meta property="og:image" content="https://threejs.paris/og-image.jpg">
+    <meta property="og:image:secure_url" content="https://threejs.paris/og-image.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="675">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:alt" content="Three.js Conf Paris 2026 conference badge and event details">
+    <meta property="og:locale" content="en_US">
+    
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@threejsconf">
+    <meta name="twitter:title" content="Three.js Conf Paris 2026 | September 10-11">
+    <meta name="twitter:description" content="The first conference dedicated to Three.js took place in Paris on September 10-11, 2026. Two days of talks, panels, networking, and a Seine after party.">
+    <meta name="twitter:image" content="https://threejs.paris/og-image.jpg">
+    <meta name="twitter:image:alt" content="Three.js Conf Paris 2026 conference badge and event details">
+    
+    <script id="seo-structured-data" type="application/ld+json" data-seo-canonical="https://threejs.paris/">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://threejs.paris/#organization",
+            "name": "Three.js Conf Paris",
+            "legalName": "MAKIO",
+            "url": "https://threejs.paris/",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://threejs.paris/icons/web-app-manifest-512x512.png",
+              "width": 512,
+              "height": 512
+            },
+            "email": "contact@threejs.paris",
+            "sameAs": [
+              "https://x.com/threejsconf",
+              "https://instagram.com/threejsconf"
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://threejs.paris/#website",
+            "url": "https://threejs.paris/",
+            "name": "Three.js Conf Paris 2026",
+            "publisher": {
+              "@id": "https://threejs.paris/#organization"
+            },
+            "inLanguage": "en"
+          },
+          {
+            "@type": "Event",
+            "@id": "https://threejs.paris/#event",
+            "name": "Three.js Conf Paris 2026",
+            "description": "The first conference dedicated to Three.js took place in Paris on September 10-11, 2026. Two days of talks, panels, networking, and a Seine after party.",
+            "url": "https://threejs.paris/",
+            "image": [
+              "https://threejs.paris/og-image.jpg"
+            ],
+            "startDate": "2026-09-10T09:00:00+02:00",
+            "endDate": "2026-09-12T02:00:00+02:00",
+            "eventStatus": "https://schema.org/EventScheduled",
+            "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+            "inLanguage": "en",
+            "location": {
+              "@type": "Place",
+              "name": "Maison de la Chimie",
+              "address": {
+                "@type": "PostalAddress",
+                "streetAddress": "28 Rue Saint-Dominique",
+                "postalCode": "75007",
+                "addressLocality": "Paris",
+                "addressCountry": "FR"
+              }
+            },
+            "organizer": {
+              "@id": "https://threejs.paris/#organization"
+            },
+            "performer": [
+              {
+                "@id": "https://threejs.paris/lineup#speaker-makio64"
+              },
+              {
+                "@id": "https://threejs.paris/lineup#speaker-justine-soulie"
+              },
+              {
+                "@id": "https://threejs.paris/lineup#speaker-patrick-heng"
+              },
+              {
+                "@id": "https://threejs.paris/lineup#speaker-mrdoob"
+              },
+              {
+                "@id": "https://threejs.paris/lineup#speaker-vicente-lucendo"
+              },
+              {
+                "@id": "https://threejs.paris/lineup#speaker-celia-lopez"
+              },
+              {
+                "@id": "https://threejs.paris/lineup#speaker-bruno-simon"
+              },
+              {
+                "@id": "https://threejs.paris/lineup#speaker-sunag"
+              },
+              {
+                "@id": "https://threejs.paris/lineup#speaker-renaud"
+              },
+              {
+                "@id": "https://threejs.paris/lineup#speaker-daria-nevezhyna"
+              },
+              {
+                "@id": "https://threejs.paris/lineup#speaker-damien-mortini"
+              },
+              {
+                "@id": "https://threejs.paris/lineup#speaker-marcus-mclean"
+              },
+              {
+                "@id": "https://threejs.paris/lineup#speaker-kim-boutin"
+              },
+              {
+                "@id": "https://threejs.paris/lineup#speaker-robin-payot"
+              },
+              {
+                "@id": "https://threejs.paris/lineup#speaker-edan-kwan"
+              },
+              {
+                "@id": "https://threejs.paris/lineup#speaker-lovis-odin"
+              },
+              {
+                "@id": "https://threejs.paris/lineup#speaker-romain-briaux"
+              },
+              {
+                "@id": "https://threejs.paris/lineup#speaker-julie-marting"
+              },
+              {
+                "@id": "https://threejs.paris/lineup#speaker-cassie-evans"
+              },
+              {
+                "@id": "https://threejs.paris/lineup#speaker-kris-baumgartner"
+              },
+              {
+                "@id": "https://threejs.paris/lineup#speaker-dennis-smolek"
+              },
+              {
+                "@id": "https://threejs.paris/lineup#speaker-thomas-nattestad"
+              },
+              {
+                "@id": "https://threejs.paris/lineup#speaker-natalia-markoborodova"
+              },
+              {
+                "@id": "https://threejs.paris/lineup#speaker-mish"
+              },
+              {
+                "@id": "https://threejs.paris/lineup#speaker-cassandre-leguay"
+              },
+              {
+                "@id": "https://threejs.paris/lineup#speaker-anderson-mancini"
+              },
+              {
+                "@id": "https://threejs.paris/lineup#speaker-antoine-menard"
+              }
+            ]
+          },
+          {
+            "@type": "WebPage",
+            "@id": "https://threejs.paris/#webpage",
+            "url": "https://threejs.paris/",
+            "name": "Three.js Conf Paris 2026 | September 10-11",
+            "description": "The first conference dedicated to Three.js took place in Paris on September 10-11, 2026. Two days of talks, panels, networking, and a Seine after party.",
+            "isPartOf": {
+              "@id": "https://threejs.paris/#website"
+            },
+            "publisher": {
+              "@id": "https://threejs.paris/#organization"
+            },
+            "inLanguage": "en",
+            "about": {
+              "@id": "https://threejs.paris/#event"
+            },
+            "mainEntity": {
+              "@id": "https://threejs.paris/#event"
+            }
+          },
+          {
+            "@type": "BreadcrumbList",
+            "@id": "https://threejs.paris/#breadcrumb",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Home",
+                "item": "https://threejs.paris/"
+              }
+            ]
+          },
+          {
+            "@type": "Person",
+            "@id": "https://threejs.paris/lineup#speaker-makio64",
+            "name": "Makio64",
+            "description": "Creative coder and founder of Three.js Conf",
+            "sameAs": [
+              "https://x.com/makio64",
+              "https://www.instagram.com/makio64",
+              "https://github.com/makio64"
+            ]
+          },
+          {
+            "@type": "Person",
+            "@id": "https://threejs.paris/lineup#speaker-justine-soulie",
+            "name": "Justine Soulié",
+            "description": "Ponpon Mania",
+            "sameAs": [
+              "https://www.instagram.com/jus.paris"
+            ]
+          },
+          {
+            "@type": "Person",
+            "@id": "https://threejs.paris/lineup#speaker-patrick-heng",
+            "name": "Patrick Heng",
+            "description": "Ponpon Mania",
+            "sameAs": [
+              "https://x.com/Pat_Hg",
+              "https://github.com/patrickheng"
+            ]
+          },
+          {
+            "@type": "Person",
+            "@id": "https://threejs.paris/lineup#speaker-mrdoob",
+            "name": "MrDoob",
+            "description": "3D Web Developer",
+            "sameAs": [
+              "https://x.com/mrdoob",
+              "https://www.instagram.com/mrdoob_",
+              "https://github.com/mrdoob"
+            ]
+          },
+          {
+            "@type": "Person",
+            "@id": "https://threejs.paris/lineup#speaker-vicente-lucendo",
+            "name": "Vicente Lucendo",
+            "description": "Abeto Studio - SOTY2024",
+            "sameAs": [
+              "https://x.com/vlucendo",
+              "https://www.instagram.com/vicentelucendo",
+              "https://github.com/vlucendo"
+            ]
+          },
+          {
+            "@type": "Person",
+            "@id": "https://threejs.paris/lineup#speaker-celia-lopez",
+            "name": "Célia Lopez",
+            "description": "Digital artist",
+            "sameAs": [
+              "https://x.com/CliaLpz",
+              "https://www.instagram.com/clia.lpz"
+            ]
+          },
+          {
+            "@type": "Person",
+            "@id": "https://threejs.paris/lineup#speaker-bruno-simon",
+            "name": "Bruno Simon",
+            "description": "Creative developer and educator",
+            "sameAs": [
+              "https://x.com/bruno_simon",
+              "https://github.com/brunosimon"
+            ]
+          },
+          {
+            "@type": "Person",
+            "@id": "https://threejs.paris/lineup#speaker-sunag",
+            "name": "Sunag",
+            "description": "Three.js core developer",
+            "sameAs": [
+              "https://x.com/sunaborern",
+              "https://github.com/sunag"
+            ]
+          },
+          {
+            "@type": "Person",
+            "@id": "https://threejs.paris/lineup#speaker-renaud",
+            "name": "Renaud",
+            "description": "Three.js Core Contributor",
+            "sameAs": [
+              "https://x.com/onirenaud",
+              "https://github.com/onirenaud"
+            ]
+          },
+          {
+            "@type": "Person",
+            "@id": "https://threejs.paris/lineup#speaker-daria-nevezhyna",
+            "name": "Daria Nevezhyna",
+            "description": "Lead Visual and Motion Designer specializing in interactive configurators and motion design",
+            "sameAs": [
+              "https://x.com/darianevezhyna",
+              "https://www.instagram.com/darianevezhyna"
+            ]
+          },
+          {
+            "@type": "Person",
+            "@id": "https://threejs.paris/lineup#speaker-damien-mortini",
+            "name": "Damien Mortini",
+            "description": "Shopify"
+          },
+          {
+            "@type": "Person",
+            "@id": "https://threejs.paris/lineup#speaker-marcus-mclean",
+            "name": "Marcus McLean",
+            "description": "CTO at Miris"
+          },
+          {
+            "@type": "Person",
+            "@id": "https://threejs.paris/lineup#speaker-kim-boutin",
+            "name": "Kim Boutin",
+            "description": "Researcher & Artist, founder of New Way of Seeing",
+            "sameAs": [
+              "https://x.com/kimbouti",
+              "https://www.instagram.com/kimbtn_"
+            ]
+          },
+          {
+            "@type": "Person",
+            "@id": "https://threejs.paris/lineup#speaker-robin-payot",
+            "name": "Robin Payot",
+            "description": "Zelda threejs & creative dev",
+            "sameAs": [
+              "https://x.com/RobinPayot",
+              "https://github.com/Robpayot"
+            ]
+          },
+          {
+            "@type": "Person",
+            "@id": "https://threejs.paris/lineup#speaker-edan-kwan",
+            "name": "Edan Kwan",
+            "description": "Lusion - Webgl & AI Founder",
+            "sameAs": [
+              "https://x.com/edankwan",
+              "https://www.instagram.com/edankwan",
+              "https://github.com/edankwan"
+            ]
+          },
+          {
+            "@type": "Person",
+            "@id": "https://threejs.paris/lineup#speaker-lovis-odin",
+            "name": "Lovis Odin",
+            "description": "Creative / ML Engineer at fal.ai - AI & ComfyUI",
+            "sameAs": [
+              "https://x.com/OdinLovis",
+              "https://github.com/lovisdotio"
+            ]
+          },
+          {
+            "@type": "Person",
+            "@id": "https://threejs.paris/lineup#speaker-romain-briaux",
+            "name": "Romain Briaux",
+            "description": "Hervé Studio"
+          },
+          {
+            "@type": "Person",
+            "@id": "https://threejs.paris/lineup#speaker-julie-marting",
+            "name": "Julie Marting",
+            "description": "Interactive Designer at Hervé Studio",
+            "sameAs": [
+              "https://x.com/JulieMarting",
+              "https://www.instagram.com/juli.emarting"
+            ]
+          },
+          {
+            "@type": "Person",
+            "@id": "https://threejs.paris/lineup#speaker-cassie-evans",
+            "name": "Cassie Evans",
+            "description": "Creative developer and GSAP educator",
+            "sameAs": [
+              "https://x.com/cassiecodes",
+              "https://github.com/cassieevans"
+            ]
+          },
+          {
+            "@type": "Person",
+            "@id": "https://threejs.paris/lineup#speaker-kris-baumgartner",
+            "name": "Kris Baumgartner",
+            "description": "Poimandres",
+            "sameAs": [
+              "https://github.com/krispya"
+            ]
+          },
+          {
+            "@type": "Person",
+            "@id": "https://threejs.paris/lineup#speaker-dennis-smolek",
+            "name": "Dennis Smolek",
+            "description": "Poimandres",
+            "sameAs": [
+              "https://x.com/dennissmolek",
+              "https://github.com/dennissmolek"
+            ]
+          },
+          {
+            "@type": "Person",
+            "@id": "https://threejs.paris/lineup#speaker-thomas-nattestad",
+            "name": "Thomas Nattestad",
+            "description": "Google co-authors of the HTML-in-Canvas origin trial announcement",
+            "sameAs": [
+              "https://www.linkedin.com/in/thomasnattestad"
+            ]
+          },
+          {
+            "@type": "Person",
+            "@id": "https://threejs.paris/lineup#speaker-natalia-markoborodova",
+            "name": "Natalia Markoborodova",
+            "description": "Google co-authors of the HTML-in-Canvas origin trial announcement",
+            "sameAs": [
+              "https://www.linkedin.com/in/natalia-markoborodova"
+            ]
+          },
+          {
+            "@type": "Person",
+            "@id": "https://threejs.paris/lineup#speaker-mish",
+            "name": "Mish",
+            "description": "EdClub"
+          },
+          {
+            "@type": "Person",
+            "@id": "https://threejs.paris/lineup#speaker-cassandre-leguay",
+            "name": "Cassandre Leguay",
+            "description": "Interactive Designer at Moment Factory, based in Montreal",
+            "sameAs": [
+              "https://x.com/Cassandrely",
+              "https://www.linkedin.com/in/cassandre-leguay-designer",
+              "https://www.behance.net/CassandreL-y"
+            ]
+          },
+          {
+            "@type": "Person",
+            "@id": "https://threejs.paris/lineup#speaker-anderson-mancini",
+            "name": "Anderson Mancini",
+            "description": "Creative Developer"
+          },
+          {
+            "@type": "Person",
+            "@id": "https://threejs.paris/lineup#speaker-antoine-menard",
+            "name": "Antoine Menard",
+            "description": "Merci Michel"
+          }
+        ]
+      }
+    </script>
+    <!-- SEO_META_END -->
+    
+    <!-- Critical CSS -->
+    <style>@font-face{font-family:Bebas Neue;src:url(/fonts/subset-BebasNeue-Regular.woff2)format("woff2"),url(/fonts/subset-BebasNeue-Regular.woff)format("woff");font-weight:400;font-style:normal;font-display:swap}#app,body,html{-webkit-user-select:none;user-select:none;scroll-behavior:smooth;height:100%;min-height:100%;margin:0;padding:0;overflow:hidden}html{touch-action:none;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-align:center}#initial-loader,html{background:linear-gradient(135deg,#dbcaf0,#a8a6ff 40%,#9780e9 70%,#6b3da6)}#initial-loader{z-index:10000;will-change:transform;-webkit-backface-visibility:hidden;backface-visibility:hidden;justify-content:center;align-items:center;transition:transform .8s cubic-bezier(.76,0,.24,1);display:flex;position:fixed;inset:-50%;transform:translateZ(0)}#initial-loader.hide{transform:translateY(-100%)}#loader-content{flex-direction:column;align-items:center;gap:12px;display:flex}#loader-media{aspect-ratio:2/3;width:120px;position:relative}#initial-loader video,#loader-fallback-image,#loader-sprite{pointer-events:none;opacity:0;width:100%;height:100%;transition:opacity .2s;position:absolute;inset:0}#initial-loader video{object-fit:contain;background:0 0;-webkit-mask-image:-webkit-radial-gradient(#fff,#000)}#loader-fallback-image{object-fit:contain;opacity:1}#loader-sprite{overflow:hidden}#loader-sprite img{will-change:transform;-webkit-backface-visibility:hidden;backface-visibility:hidden;width:auto;height:100%;animation:1.034s steps(31,end) infinite loader-sprite-run;display:block}@keyframes loader-sprite-run{to{transform:translate(-100%)}}@media (prefers-reduced-motion:reduce){#loader-sprite img{animation:none}}#initial-loader.sprite-ready #loader-sprite{opacity:1}#initial-loader.sprite-ready #loader-fallback-image{opacity:0}#initial-loader.video-ready video{opacity:1}#initial-loader.video-ready #loader-fallback-image,#initial-loader.video-ready #loader-sprite{opacity:0}#loader-progress{color:#ffffffd9;letter-spacing:-1px;justify-content:center;align-items:flex-end;height:56px;font-family:Bebas Neue,Impact,sans-serif;font-size:48px;line-height:1;display:flex;overflow:hidden;transform:translateZ(0)}.digit-roller{contain:size layout paint;width:30px;height:56px;overflow:hidden}#digit-hundreds{opacity:0;width:0;transition:width .4s cubic-bezier(.22,1,.36,1),opacity .4s cubic-bezier(.22,1,.36,1)}#digit-hundreds.visible{opacity:1;width:30px}.digit-strip{will-change:transform;-webkit-backface-visibility:hidden;backface-visibility:hidden;flex-direction:column;display:flex;transform:translateZ(0)}.digit-strip span{text-align:center;font-variant-numeric:tabular-nums;height:56px;line-height:56px;display:block}</style>
+    <script type="module" crossorigin src="/assets/main-DBTQnVs8.js"></script>
+  </head>
+  <body>
+    <div id="initial-loader">
+      <div id="loader-content">
+        <div id="loader-media">
+          <img id="loader-fallback-image" src="/loader/Loader_160x240/Loader_for_APNG_160x24000.png" alt="">
+          <div id="loader-sprite"><img alt=""></div>
+          <video autoplay loop muted playsinline preload="none">
+          </video>
+        </div>
+        <div id="loader-progress">
+          <div class="digit-roller" id="digit-hundreds"><div class="digit-strip"></div></div>
+          <div class="digit-roller" id="digit-tens"><div class="digit-strip"></div></div>
+          <div class="digit-roller" id="digit-ones"><div class="digit-strip"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Static fallback content for clients that do not run JS/WebGPU (search crawlers,
+         payment-provider website review such as Mollie, and the renderer-failure path).
+         Hidden for normal JS users; revealed via the noscript <style> below when JS is off,
+         and via Scene3DView.vue when the 3D renderer is unavailable. Because Netlify serves
+         index.html for every SPA route, this block is what a no-JS reviewer sees on / and
+         every page without its own shell, so it must be self-sufficient. Keep values in sync
+         with src/config/event.js (dates/venue) and src/views/TermsView.vue. -->
+    <!-- SEO_FALLBACK_START -->
+    <noscript><style>#seo-fallback{display:block !important}</style></noscript>
+    <main id="seo-fallback" style="display:none;max-width:760px;margin:0 auto;padding:24px;font-family:Arial,sans-serif;font-size:16px;line-height:1.6;text-align:left;color:#111;background:#fff;user-select:text;-webkit-user-select:text">
+    <h1>Three.js Conf Paris 2026</h1>
+    <p>The first conference dedicated to Three.js took place in Paris on September 10-11, 2026. Two days of talks, panels, networking, and a Seine after party.</p>
+    <section>
+    <h2>Two days dedicated to Three.js</h2>
+    <p>Developers, designers, 3D artists, and the people shaping graphics on the web met at Maison de la Chimie, 28 Rue Saint-Dominique, 75007 Paris, France, on September 10-11, 2026.</p>
+    <p>The program covered WebGPU, Three.js Shading Language, React Three Fiber, creative development, interactive design, and performance, with panels, lightning talks, networking, and an after party on a boat on the Seine.</p>
+    <p>Ticket sales are closed. Thank you to everyone who joined us.</p>
+    </section>
+    <section>
+    <h2>Featured speakers</h2>
+    <ul>
+    <li><strong>Makio64</strong> - Creative coder and founder of Three.js Conf <a href="https://x.com/makio64" rel="noopener">Speaker profile</a></li>
+    <li><strong>Justine Soulié Patrick Heng</strong> - Ponpon Mania <a href="https://x.com/Pat_Hg" rel="noopener">Speaker profile</a></li>
+    <li><strong>MrDoob</strong> - 3D Web Developer <a href="https://x.com/mrdoob" rel="noopener">Speaker profile</a></li>
+    <li><strong>Vicente Lucendo</strong> - Abeto Studio - SOTY2024 <a href="https://x.com/vlucendo" rel="noopener">Speaker profile</a></li>
+    <li><strong>Célia Lopez</strong> - Digital artist <a href="https://x.com/CliaLpz" rel="noopener">Speaker profile</a></li>
+    <li><strong>Bruno Simon</strong> - Creative developer and educator <a href="https://x.com/bruno_simon" rel="noopener">Speaker profile</a></li>
+    <li><strong>Sunag</strong> - Three.js core developer <a href="https://x.com/sunaborern" rel="noopener">Speaker profile</a></li>
+    <li><strong>Renaud</strong> - Three.js Core Contributor <a href="https://x.com/onirenaud" rel="noopener">Speaker profile</a></li>
+    <li><strong>Daria Nevezhyna</strong> - Lead Visual and Motion Designer specializing in interactive configurators and motion design <a href="https://x.com/darianevezhyna" rel="noopener">Speaker profile</a></li>
+    <li><strong>Damien Mortini</strong> - Shopify</li>
+    <li><strong>Marcus McLean</strong> - CTO at Miris</li>
+    <li><strong>Kim Boutin</strong> - Researcher &amp; Artist, founder of New Way of Seeing <a href="https://x.com/kimbouti" rel="noopener">Speaker profile</a></li>
+    </ul>
+    <p><a href="/lineup">View the complete speaker lineup</a></p>
+    </section>
+    <section>
+    <h2>Refunds, privacy, and organizer</h2>
+    <p>Ticket sales for this fixed-date event are final and non-refundable under French Consumer Code article L221-28 12°. Tickets can be transferred through event day. If the organizer cancels the event, buyers receive a full refund within 30 days.</p>
+    <p>Data controller and event organizer: MAKIO, 9 rue des Colonnes, 75002 Paris, France. SIREN 883 228 116, SIRET 883 228 116 00041, RCS Paris, VAT FR59 883 228 116.</p>
+    <p>Contact <a href="mailto:contact@threejs.paris">contact@threejs.paris</a> for privacy requests, accessibility questions, or ticket support.</p>
+    <p><a href="/terms">Read the complete terms, privacy information, legal notice, and code of conduct</a></p>
+    </section>
+    <nav aria-label="Three.js Conf Paris public pages">
+    <h2>Explore Three.js Conf Paris</h2>
+    <ul>
+    <li><a href="/lineup">Speakers and lineup</a></li>
+    <li><a href="/tickets">Tickets (sold out)</a></li>
+    <li><a href="/merch">Merchandise</a></li>
+    <li><a href="/schedule">Schedule</a></li>
+    <li><a href="/terms">Terms and conditions</a></li>
+    </ul>
+    </nav>
+    </main>
+    <!-- SEO_FALLBACK_END -->
+
+    <div id="app"></div>
+
+    <script>
+    ;(function() {
+      var isAnnouncementPreview = /^\/anim\/[^/]+\/?$/.test(window.location.pathname) && new URLSearchParams(window.location.search).has('announcement-preview')
+      var isDocumentRoute = /^\/(?:terms|game(?:\/(?:docs|check))?)\/?$/.test(window.location.pathname)
+      var isLightweightEntry = /^\/announcement\/?$/.test(window.location.pathname) || isAnnouncementPreview || isDocumentRoute
+      var ua = navigator.userAgent || ''
+      var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+      var isSafari = /Safari/i.test(ua) && !/Chrome|CriOS|FxiOS|EdgiOS|OPiOS|Android/i.test(ua)
+      var isSafariIOS = isIOS && isSafari
+      var isCoarsePointer = window.matchMedia && window.matchMedia('(pointer: coarse)').matches
+      var prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      var connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection
+      var connectionType = connection && connection.effectiveType ? connection.effectiveType : ''
+      var saveData = !!(connection && connection.saveData)
+      var slowConnection = /^(slow-2g|2g|3g)$/.test(connectionType)
+      var shouldSkipLoaderVideo = isCoarsePointer || prefersReducedMotion || saveData || slowConnection
+
+      var loader = document.getElementById('initial-loader')
+      var loaderVideo = loader ? loader.querySelector('video') : null
+
+      if (isLightweightEntry) {
+        if (loader) loader.remove()
+        return
+      }
+
+      // The static first frame paints instantly from the markup. The animated
+      // sprite strip replaces it once downloaded: primary path on touch devices
+      // (video autoplay is unreliable there - iOS Low Power Mode blocks it) and
+      // fallback on desktop when video playback fails. Data-saver, slow
+      // connections and reduced-motion users keep the static frame.
+      var spriteEligible = !prefersReducedMotion && !saveData && !slowConnection
+      var spriteStarted = false
+
+      function startSprite() {
+        if (!loader || !spriteEligible || spriteStarted) return
+        spriteStarted = true
+        var img = loader.querySelector('#loader-sprite img')
+        if (!img) return
+        img.onload = function() {
+          if (!loader.classList.contains('video-ready')) loader.classList.add('sprite-ready')
+        }
+        img.setAttribute('fetchpriority', 'high')
+        img.decoding = 'async'
+        img.src = '/loader/loader-sprite.webp'
+      }
+
+      function setVideoReady() {
+        if (!loader) return
+        loader.classList.remove('sprite-ready')
+        loader.classList.add('video-ready')
+      }
+
+      function attachLoaderSources() {
+        if (!loaderVideo) return
+
+        loaderVideo.muted = true
+        loaderVideo.defaultMuted = true
+        loaderVideo.playsInline = true
+        loaderVideo.setAttribute('muted', '')
+        loaderVideo.setAttribute('playsinline', '')
+        loaderVideo.setAttribute('webkit-playsinline', 'true')
+
+        if (shouldSkipLoaderVideo) return
+
+        var mov = document.createElement('source')
+        mov.src = '/loader/loader.mov'
+        mov.type = 'video/mp4; codecs="hvc1"'
+        var webm = document.createElement('source')
+        webm.src = '/loader/loader.webm'
+        webm.type = 'video/webm'
+        loaderVideo.appendChild(mov)
+        loaderVideo.appendChild(webm)
+        loaderVideo.load()
+
+        var maybePromise = loaderVideo.play()
+        if (maybePromise && typeof maybePromise.then === 'function') {
+          maybePromise.then(setVideoReady).catch(startSprite)
+        }
+      }
+
+      if (shouldSkipLoaderVideo) startSprite()
+      requestAnimationFrame(attachLoaderSources)
+
+      var strips = {
+        hundreds: document.querySelector('#digit-hundreds .digit-strip'),
+        tens: document.querySelector('#digit-tens .digit-strip'),
+        ones: document.querySelector('#digit-ones .digit-strip'),
+      }
+      var hundredsEl = document.getElementById('digit-hundreds')
+      var DIGIT_HEIGHT = 56
+      var STRIP_CYCLES = 3
+      var STRIP_BASE_OFFSET = 10
+      var STRIP_RESET_OFFSET = STRIP_BASE_OFFSET * 2
+      var offsets = { hundreds: STRIP_BASE_OFFSET, tens: STRIP_BASE_OFFSET, ones: STRIP_BASE_OFFSET }
+      var stripPositions = { hundreds: STRIP_BASE_OFFSET, tens: STRIP_BASE_OFFSET, ones: STRIP_BASE_OFFSET }
+      var stripTargets = { hundreds: STRIP_BASE_OFFSET, tens: STRIP_BASE_OFFSET, ones: STRIP_BASE_OFFSET }
+      var currentDigits = { hundreds: 0, tens: 0, ones: 0 }
+      var targetPercent = 0
+      var displayedPercent = 0
+      var animating = false
+      var lastTime = 0
+      var autoProgressStartedAt = performance.now()
+      var autoProgressFrame = 0
+
+      function buildStrip(el) {
+        var html = ''
+        for (var c = 0; c < STRIP_CYCLES; c++) {
+          for (var d = 0; d < 10; d++) {
+            html += '<span>' + d + '</span>'
+          }
+        }
+        el.innerHTML = html
+      }
+
+      function setStripTransform(name, position) {
+        strips[name].style.transform = 'translate3d(0,' + -(position * DIGIT_HEIGHT) + 'px,0)'
+      }
+
+      buildStrip(strips.hundreds)
+      buildStrip(strips.tens)
+      buildStrip(strips.ones)
+
+      function renderStrips(dt, forceSnap) {
+        var factor = forceSnap ? 1 : (1 - Math.pow(isSafariIOS ? 0.7 : 0.75, dt / 16.67))
+        var pending = false
+
+        ;['hundreds', 'tens', 'ones'].forEach(function(name) {
+          var current = stripPositions[name]
+          var target = stripTargets[name]
+
+          // the strip repeats every 10 digits, so shifting by whole cycles is invisible;
+          // never let more than one full revolution accumulate or the transform runs
+          // past the end of the strip (blank digits after a frame spike)
+          while (target - current > STRIP_BASE_OFFSET) {
+            current += STRIP_BASE_OFFSET
+          }
+
+          if (forceSnap) {
+            current = target
+          } else {
+            current += (target - current) * factor
+            if (Math.abs(target - current) < 0.01) {
+              current = target
+            } else {
+              pending = true
+            }
+          }
+
+          // wrap both back into range once they pass a full cycle (same rendered digit)
+          while (current >= STRIP_RESET_OFFSET && target >= STRIP_RESET_OFFSET) {
+            current -= STRIP_BASE_OFFSET
+            target -= STRIP_BASE_OFFSET
+          }
+
+          stripPositions[name] = current
+          stripTargets[name] = target
+          offsets[name] = Math.round(target)
+          setStripTransform(name, current)
+        })
+
+        return pending
+      }
+
+      function updateRoller(name, newDigit) {
+        var oldDigit = currentDigits[name]
+        if (newDigit === oldDigit) return
+        var steps = (newDigit - oldDigit + 10) % 10
+        offsets[name] += steps
+        currentDigits[name] = newDigit
+        stripTargets[name] = offsets[name]
+      }
+
+      function showPercent(percent) {
+        var h = Math.floor(percent / 100)
+        var t = Math.floor((percent % 100) / 10)
+        var o = percent % 10
+
+        if (h > 0 && hundredsEl && !hundredsEl.classList.contains('visible')) {
+          hundredsEl.classList.add('visible')
+        }
+
+        updateRoller('hundreds', h)
+        updateRoller('tens', t)
+        updateRoller('ones', o)
+      }
+
+      function animate(now) {
+        if (!loader || !loader.parentNode) {
+          animating = false
+          return
+        }
+        if (!lastTime) lastTime = now
+        var dt = Math.min(now - lastTime, 50)
+        lastTime = now
+
+        var percentDone = displayedPercent >= targetPercent
+        if (!percentDone) {
+          var factor = 1 - Math.pow(0.85, dt / 16.67)
+          var step = (targetPercent - displayedPercent) * factor
+          // cap catch-up speed so the backlog built during a frame spike
+          // counts up smoothly instead of leaping in one frame
+          var maxStep = dt * 0.12
+          if (step > maxStep) step = maxStep
+          displayedPercent += step
+          if (targetPercent - displayedPercent < 0.5) {
+            displayedPercent = targetPercent
+          }
+          showPercent(Math.round(displayedPercent))
+        }
+
+        var stripsPending = renderStrips(dt, false)
+
+        if (displayedPercent >= targetPercent && !stripsPending) {
+          animating = false
+          lastTime = 0
+          return
+        }
+
+        animating = true
+        requestAnimationFrame(animate)
+      }
+
+      renderStrips(16.67, true)
+
+      window.__loaderProgress = function(percent) {
+        percent = Math.min(100, Math.max(0, Math.round(percent)))
+        if (percent <= targetPercent) return
+        targetPercent = percent
+        if (percent >= 100) {
+          displayedPercent = 100
+          showPercent(100)
+        }
+        if (!animating) {
+          animating = true
+          lastTime = 0
+          requestAnimationFrame(animate)
+        }
+      }
+
+      function tickAutoProgress(now) {
+        if (!loader || !loader.parentNode || targetPercent >= 100) return
+        var elapsed = now - autoProgressStartedAt
+        var eased = 1 - Math.exp(-elapsed / 6500)
+        var softTarget = Math.min(88, Math.floor(6 + eased * 82))
+        if (softTarget > targetPercent) {
+          window.__loaderProgress(softTarget)
+        }
+        autoProgressFrame = requestAnimationFrame(tickAutoProgress)
+      }
+
+      autoProgressFrame = requestAnimationFrame(tickAutoProgress)
+    })()
+    </script>
+    
+  </body>
+</html>
